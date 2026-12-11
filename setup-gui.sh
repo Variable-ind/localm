@@ -211,6 +211,19 @@ while : ; do
     fi
     echo "  Shared: using $UVEXE"
 done
+
+# The GUI installer creates/updates .venv. Configure its persistent package
+# target only after a successful install (never after uninstall or a failed run).
+if [ "$rc" = "0" ]; then
+    if [ ! -f "./setup-venv.py" ]; then
+        echo "  [!] setup-venv.py was not found in the project directory."
+        exit 1
+    fi
+
+    echo "  Configuring persistent packages for pip and uv pip..."
+    "$UVEXE" run --no-project --isolated --python 3.12 -- python ./setup-venv.py
+fi
+
 # 42 and 43: an uninstall finished in the window; the Python runtime it ran on
 # is removed now that it has closed. 43 and 44: something asked for was kept.
 # 45: the uninstall did not finish.
